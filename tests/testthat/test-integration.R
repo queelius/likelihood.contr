@@ -268,3 +268,36 @@ test_that("score sums analytical and numerical contributions correctly", {
                 -n / sigma + sum((x - mu)^2) / sigma^3)
   expect_equal(result, expected, tolerance = 1e-4)
 })
+
+
+# ---- Numerical derivatives at difficult scales ----------------------------
+
+test_that("fits do not depend on the units or the origin of the data", {
+  z <- qlogis(ppoints(40))
+  location <- likelihood_contr(
+    obs_type = "status",
+    exact = contr_name("logis", "exact", ob_col = "t")
+  )
+  for (shift in c(0, 1e5)) {
+    df <- data.frame(t = z + shift, status = "exact")
+    mle <- suppressWarnings(
+      fit(location)(df, par = c(location = shift + 0.3, scale = 1.2)))
+    s <- coef(mle)[["scale"]]
+    expect_equal(coef(mle)[["location"]] - shift, 0, tolerance = 1e-3)
+    # Closed form of the observed information about a logistic location
+    expect_equal(se(mle)[1], s / sqrt(2 * sum(dlogis(z / s))), tolerance = 1e-3)
+  }
+
+  # A failure rate per hour
+  hours <- qexp(ppoints(50), rate = 5e-6)
+  df <- data.frame(t = pmin(hours, 3e5), status = ifelse(hours > 3e5, "right", "exact"))
+  model <- likelihood_contr(
+    obs_type = "status",
+    exact = contr_name("exp", "exact", ob_col = "t"),
+    right = contr_name("exp", "right", ob_col = "t")
+  )
+  mle <- suppressWarnings(fit(model)(df, par = c(rate = 1e-5)))
+  events <- sum(df$status == "exact")
+  expect_equal(coef(mle)[["rate"]] / (events / sum(df$t)), 1, tolerance = 1e-3)
+  expect_equal(se(mle) / coef(mle)[["rate"]], 1 / sqrt(events), tolerance = 1e-3)
+})

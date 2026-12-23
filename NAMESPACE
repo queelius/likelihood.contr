@@ -2,6 +2,7 @@
 
 S3method(assumptions,likelihood_contr)
 S3method(hess_loglik,likelihood_contr)
+S3method(loglik,contr_sum)
 S3method(loglik,likelihood_contr)
 S3method(print,likelihood_contr)
 S3method(rdata,likelihood_contr)

@@ -17,9 +17,9 @@ matrix.
 }
 \description{
 Returns a closure that splits the data frame by observation type and
-sums the per-type Hessian matrices. If a contribution does not provide
-an analytical Hessian, numerical differentiation via
-\code{\link[numDeriv:hessian]{numDeriv::hessian()}} is used.
+sums the per-type Hessian matrices. If an observed type does not provide an
+analytical Hessian, the total log-likelihood is differentiated numerically
+by the default \code{\link[likelihood.model:hess_loglik.likelihood_model]{likelihood.model::hess_loglik.likelihood_model()}} method.
 }
 \examples{
 model <- likelihood_contr(

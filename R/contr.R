@@ -11,11 +11,9 @@
 #' @param loglik A function `function(df, par, ...)` returning the
 #'   log-likelihood contribution (scalar).
 #' @param score Optional function `function(df, par, ...)` returning the
-#'   score vector. If `NULL`, numerical differentiation via
-#'   [numDeriv::grad()] is used.
+#'   score vector. If `NULL`, numerical differentiation is used.
 #' @param hess Optional function `function(df, par, ...)` returning the
-#'   Hessian matrix. If `NULL`, numerical differentiation via
-#'   [numDeriv::hessian()] is used.
+#'   Hessian matrix. If `NULL`, numerical differentiation is used.
 #' @return A `"contr"` S3 object (a list) with elements `$loglik` (function),
 #'   `$score` (function or `NULL`), and `$hess` (function or `NULL`). Pass
 #'   this object to [likelihood_contr()] to include it in a composed model.

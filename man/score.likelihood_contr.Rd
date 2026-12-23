@@ -17,9 +17,9 @@ vector.
 }
 \description{
 Returns a closure that splits the data frame by observation type and
-sums the per-type score vectors. If a contribution does not provide
-an analytical score, numerical differentiation via \code{\link[numDeriv:grad]{numDeriv::grad()}}
-is used.
+sums the per-type score vectors. Contributions that do not provide an
+analytical score are differentiated numerically by the default
+\code{\link[likelihood.model:score.likelihood_model]{likelihood.model::score.likelihood_model()}} method.
 }
 \examples{
 model <- likelihood_contr(
