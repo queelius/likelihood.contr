@@ -23,7 +23,7 @@
 #' @param df Data frame.
 #' @param model A `likelihood_contr` object.
 #' @return The cache environment (invisibly updated), with `$dfs` populated
-#'   as a named list of data-frame subsets keyed by type.
+#'   as a named list of the non-empty data-frame subsets keyed by type.
 #' @keywords internal
 .ensure_cache <- function(cache, df, model) {
   if (!is.data.frame(df)) stop("Observations must be a data frame")
@@ -61,6 +61,6 @@
   }
 
   cache$df_ref <- df
-  cache$dfs <- split(df, types)
+  cache$dfs <- split(df, types, drop = TRUE)
   cache
 }

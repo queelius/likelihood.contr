@@ -20,7 +20,7 @@ into a contribution.
 
 ## Analytical Derivatives
 
-`contr_name()` contributions rely on `numDeriv` for the score and
+`contr_name()` contributions use numerical differentiation for the score and
 Hessian. For performance-critical applications, you can supply
 analytical derivatives via `contr_fn()`:
 
@@ -44,7 +44,8 @@ exp_exact <- contr_fn(
 
 You can mix analytical and numerical contributions in the same model.
 Here the exact contribution uses analytical derivatives while the
-right-censored contribution falls back to `numDeriv`:
+right-censored contribution uses a numerical score. The Hessian is numerical
+as soon as one observed type has no analytical one:
 
 ```{r mixed-model}
 model <- likelihood_contr(

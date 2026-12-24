@@ -11,12 +11,10 @@ contr_fn(loglik, score = NULL, hess = NULL)
 log-likelihood contribution (scalar).}
 
 \item{score}{Optional function \verb{function(df, par, ...)} returning the
-score vector. If \code{NULL}, numerical differentiation via
-\code{\link[numDeriv:grad]{numDeriv::grad()}} is used.}
+score vector. If \code{NULL}, numerical differentiation is used.}
 
 \item{hess}{Optional function \verb{function(df, par, ...)} returning the
-Hessian matrix. If \code{NULL}, numerical differentiation via
-\code{\link[numDeriv:hessian]{numDeriv::hessian()}} is used.}
+Hessian matrix. If \code{NULL}, numerical differentiation is used.}
 }
 \value{
 A \code{"contr"} S3 object (a list) with elements \verb{$loglik} (function),

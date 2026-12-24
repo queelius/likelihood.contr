@@ -106,14 +106,27 @@ likelihood_contr <- function(obs_type, ..., rdata_fn = NULL,
 #' @export
 loglik.likelihood_contr <- function(model, ...) {
   cache <- .new_cache()
+  sum_loglik <- loglik(.contr_sum(model$contrs))
   function(df, par, ...) {
-    cache <- .ensure_cache(cache, df, model)
+    sum_loglik(.ensure_cache(cache, df, model)$dfs, par, ...)
+  }
+}
+
+
+# A model that is only the sum of its contributions' log-likelihoods. Its data
+# are a list of data frames, one per observation type. It has no derivatives of
+# its own, so the numerical defaults of likelihood.model apply to it.
+.contr_sum <- function(contrs) {
+  structure(list(contrs = contrs), class = c("contr_sum", "likelihood_model"))
+}
+
+#' @export
+#' @noRd
+loglik.contr_sum <- function(model, ...) {
+  function(df, par, ...) {
     total <- 0
-    for (type in names(cache$dfs)) {
-      sub_df <- cache$dfs[[type]]
-      if (nrow(sub_df) == 0L) next
-      ctr <- model$contrs[[type]]
-      total <- total + ctr$loglik(sub_df, par, ...)
+    for (type in names(df)) {
+      total <- total + model$contrs[[type]]$loglik(df[[type]], par, ...)
     }
     total
   }
@@ -123,9 +136,9 @@ loglik.likelihood_contr <- function(model, ...) {
 #' Score for likelihood_contr
 #'
 #' Returns a closure that splits the data frame by observation type and
-#' sums the per-type score vectors. If a contribution does not provide
-#' an analytical score, numerical differentiation via [numDeriv::grad()]
-#' is used.
+#' sums the per-type score vectors. Contributions that do not provide an
+#' analytical score are differentiated numerically by the default
+#' [likelihood.model::score.likelihood_model()] method.
 #'
 #' @param model A `likelihood_contr` model.
 #' @param ... Additional arguments (currently unused).
@@ -143,36 +156,34 @@ loglik.likelihood_contr <- function(model, ...) {
 #' @export
 score.likelihood_contr <- function(model, ...) {
   cache <- .new_cache()
+  numerical_score <- score(.contr_sum(model$contrs))
   function(df, par, ...) {
-    cache <- .ensure_cache(cache, df, model)
+    dfs <- .ensure_cache(cache, df, model)$dfs
+    analytical <- .has_derivative(model, names(dfs), "score")
     total <- rep(0, length(par))
     names(total) <- names(par)
-    for (type in names(cache$dfs)) {
-      sub_df <- cache$dfs[[type]]
-      if (nrow(sub_df) == 0L) next
-      ctr <- model$contrs[[type]]
-      if (!is.null(ctr$score)) {
-        total <- total + ctr$score(sub_df, par, ...)
-      } else {
-        ll_type <- ctr$loglik
-        total <- total + numDeriv::grad(
-          func = function(p) ll_type(sub_df, p, ...),
-          x = par,
-          method.args = list(r = 6)
-        )
-      }
+    for (type in names(dfs)[analytical]) {
+      total <- total + model$contrs[[type]]$score(dfs[[type]], par, ...)
+    }
+    if (!all(analytical)) {
+      total <- total + numerical_score(dfs[!analytical], par, ...)
     }
     total
   }
+}
+
+.has_derivative <- function(model, types, derivative) {
+  vapply(model$contrs[types], function(ctr) !is.null(ctr[[derivative]]),
+         logical(1))
 }
 
 
 #' Hessian of the log-likelihood for likelihood_contr
 #'
 #' Returns a closure that splits the data frame by observation type and
-#' sums the per-type Hessian matrices. If a contribution does not provide
-#' an analytical Hessian, numerical differentiation via
-#' [numDeriv::hessian()] is used.
+#' sums the per-type Hessian matrices. If an observed type does not provide an
+#' analytical Hessian, the total log-likelihood is differentiated numerically
+#' by the default [likelihood.model::hess_loglik.likelihood_model()] method.
 #'
 #' @param model A `likelihood_contr` model.
 #' @param ... Additional arguments (currently unused).
@@ -190,24 +201,16 @@ score.likelihood_contr <- function(model, ...) {
 #' @export
 hess_loglik.likelihood_contr <- function(model, ...) {
   cache <- .new_cache()
+  numerical_hess <- hess_loglik(.contr_sum(model$contrs))
   function(df, par, ...) {
-    cache <- .ensure_cache(cache, df, model)
-    p <- length(par)
-    total <- matrix(0, nrow = p, ncol = p)
-    for (type in names(cache$dfs)) {
-      sub_df <- cache$dfs[[type]]
-      if (nrow(sub_df) == 0L) next
-      ctr <- model$contrs[[type]]
-      if (!is.null(ctr$hess)) {
-        total <- total + ctr$hess(sub_df, par, ...)
-      } else {
-        ll_type <- ctr$loglik
-        total <- total + numDeriv::hessian(
-          func = function(p) ll_type(sub_df, p, ...),
-          x = par,
-          method.args = list(r = 6)
-        )
-      }
+    dfs <- .ensure_cache(cache, df, model)$dfs
+    if (!all(.has_derivative(model, names(dfs), "hess"))) {
+      # The total, not each type: one type alone can be flat in some parameters
+      return(numerical_hess(dfs, par, ...))
+    }
+    total <- matrix(0, nrow = length(par), ncol = length(par))
+    for (type in names(dfs)) {
+      total <- total + model$contrs[[type]]$hess(dfs[[type]], par, ...)
     }
     total
   }

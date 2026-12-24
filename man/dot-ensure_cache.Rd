@@ -15,7 +15,7 @@
 }
 \value{
 The cache environment (invisibly updated), with \verb{$dfs} populated
-as a named list of data-frame subsets keyed by type.
+as a named list of the non-empty data-frame subsets keyed by type.
 }
 \description{
 If \code{df} is a different object from the cached one (checked via
