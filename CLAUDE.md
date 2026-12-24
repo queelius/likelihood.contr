@@ -35,7 +35,7 @@ Four source files, two exported S3 classes:
 
 ## Dependencies
 
-- **`likelihood.model`** (Imports): provides the generics this package implements, and the numerical score/Hessian used when contributions lack analytical derivatives
+- **`likelihood.model`** (>= 1.1.0, Imports): provides the generics this package implements, and the numerical score/Hessian used when contributions lack analytical derivatives
 
 ## Key Design Decisions
 

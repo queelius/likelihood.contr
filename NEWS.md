@@ -1,4 +1,4 @@
-# likelihood.contr (development version)
+# likelihood.contr 0.3.0
 
 * Standard errors were wrong when a parameter was large next to its standard
   error, such as the location of a logistic or Cauchy distribution far from zero:
@@ -8,12 +8,14 @@
   `contr_name()` contribution, now use the numerical derivatives of
   `likelihood.model`, whose steps suit the log-likelihood. Recompute standard
   errors and intervals for parameters more than about 1000 times their standard
-  error. This needs the `likelihood.model` release that has this correction.
+  error. `likelihood.model` 1.1.0 is now required, because it has this correction.
 * If any observed type has no analytical Hessian, the Hessian of the whole
   log-likelihood is computed numerically. Analytical scores are still used type
   by type.
-* That release of `likelihood.model` also corrects `fit()`, `sampler()` and
-  `likelihood_interval()` for models built with this package. See its NEWS.
+* `likelihood.model` 1.1.0 also corrects `fit()`, `sampler()` and
+  `likelihood_interval()` for models built with this package. `fit()` no longer
+  reports convergence when the score or Hessian at the solution is not finite. See
+  its NEWS.
 
 # likelihood.contr 0.2.0
 
